@@ -7,13 +7,13 @@ requests, branching logic, and human approvals, with every run recorded
 in detail.
 
 > **Name note:** This project was built under the working name
-> "FlowForge AI." A name check (see `NAME-CHECK-2026-12-08.md`) rated
-> that name AVOID: FlowForge Inc. was the Node-RED company (now
-> FlowFuse), and live products and packages also use it. On 2026-12-08
-> the project was renamed to **BellowsFlow**, the only fully clear name
-> across two screening rounds. A bellows is the forge instrument that
-> keeps air flowing through the fire; this app keeps work flowing
-> through AI business processes.
+> "FlowForge AI." A name check rated that name AVOID: FlowForge Inc.
+> was the Node-RED company (now FlowFuse), and live products and
+> packages also use it. On 2026-12-08 the project was renamed to
+> **BellowsFlow**, the only fully clear name across two screening
+> rounds. A bellows is the forge instrument that keeps air flowing
+> through the fire; this app keeps work flowing through AI business
+> processes.
 
 ## Why this exists
 
@@ -69,23 +69,35 @@ human, format the result).
   JSON (`format_version: 1`); malformed imports are rejected with clear
   errors. See `docs/workflow-format.md`.
 
-## Screenshots
+## What running it shows
 
-Screenshots are placeholders for now (to be captured before publication):
-
-- `docs/screenshots/editor.png` - the canvas editor with a workflow open
-- `docs/screenshots/approvals.png` - the human approval center
-- `docs/screenshots/debugger.png` - a run in the debugger view
-- `docs/screenshots/health.png` - Health Analyzer findings
+There are no screenshots in this repository. When the app is running,
+the browser shows a single-page interface with tabs for the workflow
+editor, templates, approvals, run history, and the cost estimator. The
+editor is a canvas where nodes can be dragged and connected, with a
+configuration panel for the selected node. The Approvals tab lists any
+run paused at a human approval node with the exact payload to review,
+and the run history and debugger views show each recorded node
+execution for a finished run.
 
 ## Quickstart
 
 ```bash
-./run.sh
+bash run.sh
 ```
 
 That creates a local virtualenv, installs Flask (the only runtime
 dependency), and serves the app at http://127.0.0.1:5860.
+
+On Windows, run the PowerShell equivalent from the project folder:
+
+```powershell
+.\run.ps1
+```
+
+It does the same thing: creates a local virtualenv on first run,
+installs Flask, and starts the app. WSL users can use `bash run.sh`
+as above.
 
 Then click **Seed demo data** on the Templates tab and run any template
 in simulation mode. No accounts, no API keys, no network calls.

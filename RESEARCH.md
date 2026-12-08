@@ -2,9 +2,8 @@
 Date: 2026-12-08
 
 > **Rename note (2026-12-08):** This project was renamed from FlowForge
-> AI to **BellowsFlow** after the name screens in
-> `NAME-CHECK-2026-12-08.md`. The research below is kept as written at
-> the time, under the original working name.
+> AI to **BellowsFlow** after a name screening. The research below is
+> kept as written at the time, under the original working name.
 
 ## Competitor scan
 
@@ -43,7 +42,7 @@ Date: 2026-12-08
    evidence only.
 
 ## Name research
-See NAME-CHECK-2026-12-08.md. Short version: "FlowForge" is AVOID. It was
+Short version: "FlowForge" is AVOID. It was
 the original name of the Node-RED company (now FlowFuse) and is used by
 several live products and packages. The project keeps the working name
 locally until Aaron picks a replacement; FlowAnvil was the cleanest

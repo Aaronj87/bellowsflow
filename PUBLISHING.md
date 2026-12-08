@@ -6,7 +6,7 @@ anything goes public.
 ## Before publishing
 
 - [x] **Rename the project. RESOLVED 2026-12-08.** The working name
-      "FlowForge AI" was AVOID per `NAME-CHECK-2026-12-08.md` (Node-RED
+      "FlowForge AI" was rated AVOID in a name check (Node-RED
       company history, live same-name products, PyPI packages). After a
       round 2 deep screen, the project was renamed to **BellowsFlow**,
       the only fully CLEAR name found. Folder, package, env vars
