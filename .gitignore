@@ -6,3 +6,4 @@ __pycache__/
 *.db-journal
 bellowsflow.db
 .DS_Store
+.env

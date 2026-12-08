@@ -9,6 +9,7 @@ const esc = (v) => String(v == null ? "" : v)
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const fmt$ = (n) => "$" + Number(n || 0).toFixed(4);
 const fmtMs = (ms) => ms == null ? "-" : (ms >= 1000 ? (ms / 1000).toFixed(2) + "s" : Math.round(ms) + "ms");
+const fmtTs = (ts) => ts == null ? "-" : new Date(Number(ts) * 1000).toLocaleString();
 
 async function api(path, opts = {}) {
   const res = await fetch(path, {
@@ -593,7 +594,7 @@ async function loadWorkflowList() {
     for (const wf of rows) {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${esc(wf.name)}</td><td>${wf.is_template ? "template" : "workflow"}</td>
-        <td>${(wf.definition.nodes || []).length}</td><td>${esc(wf.updated_at)}</td>`;
+        <td>${(wf.definition.nodes || []).length}</td><td>${esc(fmtTs(wf.updated_at))}</td>`;
       const actions = document.createElement("td");
       const mk = (label, fn) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = label; b.addEventListener("click", fn); actions.appendChild(b); actions.append(" "); };
       mk("Open", () => { loadDefinition(wf.definition, wf.name, wf.id); switchView("editor"); });
@@ -658,7 +659,7 @@ async function loadRunList() {
     for (const r of runs) {
       const tr = document.createElement("tr");
       tr.className = "clickable";
-      tr.innerHTML = `<td>${esc(r.started_at)}</td><td>${esc(r.workflow_name || "")}</td>
+      tr.innerHTML = `<td>${esc(fmtTs(r.started_at))}</td><td>${esc(r.workflow_name || "")}</td>
         <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td>
         <td>${r.simulation ? '<span class="sim-tag">SIMULATED</span>' : "real"}</td>
         <td>${fmtMs(r.duration_ms)}</td><td>${r.total_tokens || 0}</td><td>${fmt$(r.total_cost)}</td>`;
@@ -763,7 +764,7 @@ async function loadApprovals() {
       card.style.marginBottom = "10px";
       card.innerHTML = `<h4>${esc(a.node_name || a.node_id)} <span class="pill ${a.status === "pending" ? "waiting_approval" : a.status === "approved" ? "succeeded" : "failed"}">${esc(a.status)}</span></h4>
         <p>${esc(a.message || "")}</p>
-        <p class="hint">Run ${esc(a.run_id.slice(0, 8))} &middot; requested ${esc(a.created_at)} &middot; expires ${esc(a.expires_at)}</p>
+        <p class="hint">Run ${esc(a.run_id.slice(0, 8))} &middot; requested ${esc(fmtTs(a.created_at))} &middot; expires ${esc(fmtTs(a.expires_at))}</p>
         <p class="hint">Payload to approve:</p>
         <pre class="dump">${esc(dump(a.payload))}</pre>
         ${a.decided_at ? `<p class="hint">Decided by ${esc(a.decided_by || "")} at ${esc(a.decided_at)}</p>` : ""}`;

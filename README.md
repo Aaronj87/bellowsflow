@@ -1,159 +1,162 @@
 # BellowsFlow
 
-A lightweight, local-first visual workflow automation platform for
-AI-powered business processes. Drag nodes onto a canvas, wire them
-together, and run business workflows that mix AI model calls, HTTP
-requests, branching logic, and human approvals, with every run recorded
-in detail.
+A local-first visual workflow builder for AI-assisted business processes: drag nodes onto a canvas, wire them together, and run workflows that mix AI model calls, HTTP requests, branching logic, and human approvals, with every run recorded step by step.
 
-> **Name note:** This project was built under the working name
-> "FlowForge AI." A name check rated that name AVOID: FlowForge Inc.
-> was the Node-RED company (now FlowFuse), and live products and
-> packages also use it. On 2026-12-08 the project was renamed to
-> **BellowsFlow**, the only fully clear name across two screening
-> rounds. A bellows is the forge instrument that keeps air flowing
-> through the fire; this app keeps work flowing through AI business
-> processes.
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Language](https://img.shields.io/badge/language-Python-yellow)
+[![CI](https://github.com/Aaronj87/bellowsflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaronj87/bellowsflow/actions/workflows/ci.yml)
 
-## Why this exists
+![BellowsFlow editor with the Lead Qualification workflow loaded](docs/screenshots/01-editor.png)
 
-Full platforms like n8n, Node-RED, Langflow, Flowise, and Dify are
-powerful, but they are a lot of machinery for a small team that wants to
-automate a handful of AI-assisted processes on one machine. BellowsFlow is
-the small end of that trade: one Python process, one SQLite file, no
-build step, and a short list of node types that cover the common shape
-of AI business workflows (draft with AI, route on a condition, ask a
-human, format the result).
+## Overview
 
-## Features
+Tools like n8n and Zapier are powerful, but they are heavy to self-host for small jobs, and their AI steps are hard to rehearse safely: you find out what a workflow does by running it against real services. BellowsFlow is a compact, single-machine alternative built around two ideas. First, simulation is a first-class mode: a simulated run never calls an AI provider, never sends an HTTP request, and never sends anything, and simulated output is labeled SIMULATED everywhere it appears. Second, every run is debuggable: each node execution records its inputs, outputs, duration, token counts, and errors, so a failed run shows exactly which step broke and what it saw.
 
-- **Visual editor.** Hand-rolled canvas (vanilla JS + SVG edges): drag
-  nodes, connect ports, pan, zoom, per-type config panel with the fields
-  each node actually uses. Light and dark themes.
-- **11 real node types.** Manual trigger, text input, AI model
-  (OpenAI-compatible endpoints), HTTP request, JSON parse, transform
-  (a fixed safe operation set, no code evaluation), condition with
-  true/false branches, human approval, delay, format output, end.
-- **Human approval as a first-class step.** A run pauses at an approval
-  node; the Approvals tab shows the exact payload; approve resumes the
-  same run, reject fails it with the rejection recorded. Approvals expire
-  after a configurable TTL and cannot be decided twice.
-- **Simulation mode.** Runs that never call an AI provider and never send
-  an HTTP request. AI and HTTP nodes return labeled stubs, delays are
-  instant, and simulated runs are badged in the UI, the history, and
-  exports.
-- **Execution history and debugger.** Every node execution records its
-  resolved inputs, outputs, duration, attempts, branch taken, tokens,
-  and cost. The debugger view adds troubleshooting suggestions generated
-  from that recorded evidence.
-- **Workflow Health Analyzer.** Static checks before you run: cycles,
-  unreachable or disconnected nodes, missing required config, and
-  references to nonexistent nodes (VERIFIED), plus advisory items like
-  AI nodes with no error handling or approval nodes with no expiry.
-- **Cost estimator.** Per-run, per-day, and per-month projections from
-  AI node pricing and expected token counts, labeled ESTIMATED, shown
-  next to measured averages from real runs, labeled MEASURED. Never
-  blended.
-- **Workflow assistant.** With an OpenAI-compatible provider configured,
-  describe a process in words and get a schema-validated workflow draft
-  in the editor (never auto-saved, never auto-run). Without a provider,
-  the feature explains itself and points at the template gallery; the
-  demo includes one clearly labeled canned example.
-- **8 templates** that run end to end in simulation with zero config:
-  customer support classification, document information extraction,
-  email drafting with human approval, business report summarization,
-  API data collection and analysis, lead qualification, AI content
-  review, and structured data validation. Plus one deliberately broken
-  demo workflow so the Health Analyzer has something real to find.
-- **Versioned JSON format.** Workflows import and export as documented
-  JSON (`format_version: 1`); malformed imports are rejected with clear
-  errors. See `docs/workflow-format.md`.
+Workflows are plain JSON, validated against a schema before they run. A built-in health check statically analyzes a workflow for broken references, unreachable nodes, and disconnected steps before you waste a run on it. A cost estimator separates ESTIMATED costs (from node configuration) from MEASURED costs (from real, non-simulation runs) and never mixes the two.
 
-## What running it shows
+## Key features
 
-There are no screenshots in this repository. When the app is running,
-the browser shows a single-page interface with tabs for the workflow
-editor, templates, approvals, run history, and the cost estimator. The
-editor is a canvas where nodes can be dragged and connected, with a
-configuration panel for the selected node. The Approvals tab lists any
-run paused at a human approval node with the exact payload to review,
-and the run history and debugger views show each recorded node
-execution for a finished run.
+- **Visual editor**: drag-and-drop canvas with a node palette, zoom, an inspector for per-node configuration, and `{{node.output}}` references between steps.
+- **11 node types**: manual trigger, text input, AI model, HTTP request, JSON parse, transform, condition, human approval, delay, format output, and end.
+- **Simulation mode**: rehearsal runs that never touch the network. AI and HTTP nodes return labeled stubs. Simulation is the default.
+- **Real runs**: AI nodes call any OpenAI-compatible endpoint you configure (a local model server works); HTTP nodes run under an SSRF guard that blocks private and local network targets unless you explicitly allow them for that run.
+- **Human approvals**: a workflow can pause at an approval node and wait for a person to approve or reject in the Approvals tab before continuing.
+- **Health check**: static analysis that catches bad node references, unreachable nodes, and disconnected steps, with findings marked verified or advisory.
+- **Cost estimator**: per-node cost breakdown with ESTIMATED and MEASURED kept separate and labeled.
+- **Runs debugger**: full history with per-node execution records, inputs and outputs, durations, and final output. Runs can be canceled and exported.
+- **Templates and assistant**: eight ready-made templates (lead qualification, support classification, document extraction, email drafting with approval, and more), import and export as JSON, and an assistant that drafts a workflow from a plain-language description for your review. Drafts are never auto-saved or auto-run.
+- **Admin token**: state-changing API calls require a token. Set `BELLOWSFLOW_ADMIN_TOKEN`; without one, the app uses a clearly labeled demo token and says so in the UI.
 
-## Quickstart
+## Installation and Quick Start
+
+Requirements: Python 3.12 (CI uses 3.12) and Git. The only runtime dependency is Flask.
+
+### Linux and macOS
+
+```bash
+git clone https://github.com/Aaronj87/bellowsflow.git
+cd bellowsflow
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Or the launcher, which creates the virtualenv on first run:
 
 ```bash
 bash run.sh
 ```
 
-That creates a local virtualenv, installs Flask (the only runtime
-dependency), and serves the app at http://127.0.0.1:5860.
+### Windows PowerShell
 
-On Windows, run the PowerShell equivalent from the project folder:
+```powershell
+git clone https://github.com/Aaronj87/bellowsflow.git
+cd bellowsflow
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python app.py
+```
+
+Or simply:
 
 ```powershell
 .\run.ps1
 ```
 
-It does the same thing: creates a local virtualenv on first run,
-installs Flask, and starts the app. WSL users can use `bash run.sh`
-as above.
+Then open **http://127.0.0.1:5860**. To load the templates and demo workflows, click the seed action in the UI or run:
 
-Then click **Seed demo data** on the Templates tab and run any template
-in simulation mode. No accounts, no API keys, no network calls.
+```bash
+curl -X POST http://127.0.0.1:5860/api/demo/seed
+```
 
-### Configuration
+### Environment variables
 
-| Environment variable | Default | Meaning |
-|---|---|---|
-| `BELLOWSFLOW_PORT` | `5860` | Port to serve on (127.0.0.1 only) |
-| `BELLOWSFLOW_DB` | `bellowsflow.db` in the project folder | SQLite database path |
-| `BELLOWSFLOW_ADMIN_TOKEN` | local demo token | Required to approve or reject in the Approvals tab. When unset, the app uses the clearly documented local demo token `demo-admin-token` so the demo works out of the box. Set a real token for anything beyond a local demo. See `SECURITY.md`. |
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `BELLOWSFLOW_PORT` | No | Port to bind (default 5860). |
+| `BELLOWSFLOW_ADMIN_TOKEN` | Recommended | Token required for state-changing API calls. If unset, a labeled demo token is used so the app works out of the box; set a real one for anything beyond a local demo. |
 
-AI provider keys are never stored in workflows or the database. An AI
-node names an environment variable (`api_key_env`); the key is read from
-the environment at run time only.
+AI provider credentials are never stored in workflows. An AI node names an environment variable, and the key is read from the environment at run time.
 
-### Real runs
+## Using BellowsFlow
 
-A real (non-simulation) run needs an AI node with a provider base URL
-(for example a local model server or an OpenAI-compatible API) or HTTP
-nodes pointing at reachable services. HTTP targets that resolve to
-loopback or private addresses are blocked unless you tick **Allow local
-network targets** for that run. See `SECURITY.md` for the full model.
+**Start from a template.** Open the Templates tab, pick one (Lead Qualification is a good first run), and open it in the Editor.
+
+**Run it in simulation.** In the Editor's Run panel, leave Simulation mode on and click Run workflow. Open the Runs tab to see every node's inputs, outputs, and timing, plus the final output.
+
+**Check health and cost.** Run Analyze workflow in the Editor to statically check the graph. Try it on "Demo: Broken Referral Workflow", which ships with intentional errors for the checker to find. The Estimate panel shows the projected cost per run, per day, and per month, labeled ESTIMATED until real runs provide MEASURED figures.
+
+**Approve a step.** Run "Email Drafting with Human Approval" in real mode (or simulation) and watch it pause; the Approvals tab is where a person approves or rejects it.
+
+**Go real when ready.** Configure an AI node with an OpenAI-compatible provider base URL, a model, and the name of an environment variable holding the key, then uncheck Simulation mode. Real HTTP requests stay blocked from local network targets unless you check the per-run allow option.
+
+## Screenshots
+
+Template gallery with eight starter workflows:
+
+![Templates](docs/screenshots/02-templates.png)
+
+Runs history with per-node execution records:
+
+![Runs](docs/screenshots/03-runs.png)
+
+Workflow library after seeding:
+
+![Workflows](docs/screenshots/04-workflows.png)
+
+## Technology stack
+
+- Python 3.12, Flask 3, SQLite
+- Vanilla HTML, CSS, and JavaScript editor (no build step, no frontend framework)
+- pytest for tests, GitHub Actions for CI
 
 ## Architecture
 
-One process, one SQLite file, no build step. Flask routes in `app.py`;
-the engine, node executors, templating, SSRF guard, health analyzer,
-estimator, and assistant each live in a small module under `bellowsflow/`.
-The workflow JSON schema is documented in `docs/workflow-format.md`,
-the architecture in `docs/architecture.md`, and the node developer
-interface in `docs/creating-a-node-type.md`.
+- `app.py` is the Flask application and REST API, including the admin-token check.
+- `bellowsflow/engine.py` executes workflow graphs and records node executions. `bellowsflow/nodes.py` implements the 11 node types, including the simulation behavior and the provider client.
+- `bellowsflow/schema.py` validates workflow JSON. `bellowsflow/health.py` is the static analyzer. `bellowsflow/estimator.py` computes labeled cost estimates.
+- `bellowsflow/templating.py` handles `{{node.output}}` references, `bellowsflow/assistant.py` drafts workflows from descriptions, `bellowsflow/seed.py` installs templates and demo workflows, and `bellowsflow/db.py` is the SQLite layer.
+- `bellowsflow/security.py` holds the SSRF guard for HTTP nodes. See `docs/architecture.md`, `docs/workflow-format.md`, and `docs/creating-a-node-type.md`.
 
-## Development
+## API summary
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET/POST /api/workflows`, `GET/PUT/DELETE /api/workflows/<id>`, `POST /api/workflows/<id>/duplicate` | Workflow CRUD |
+| `POST /api/workflows/import`, `GET /api/workflows/<id>/export` | JSON import and export |
+| `POST /api/workflows/<id>/health`, `GET /api/workflows/<id>/estimate` | Static analysis and cost estimate |
+| `POST /api/workflows/<id>/runs`, `GET /api/runs`, `GET /api/runs/<id>`, `POST /api/runs/<id>/cancel` | Execute and inspect runs |
+| `GET /api/approvals`, `POST /api/approvals/<id>/decide` | Human approval queue |
+| `POST /api/assistant/generate` | Draft a workflow from a description |
+| `GET /api/templates`, `POST /api/demo/seed` | Templates and demo data |
+
+## Running the tests
 
 ```bash
-.venv/bin/pip install pytest
-.venv/bin/python -m pytest tests/ -q
+python -m pytest -q
 ```
 
-The suite (36 tests) covers graph validation, data flow, branching,
-transforms, failure policy, cancellation, the full approval lifecycle,
-simulation isolation (a recording mock server proves nothing is sent),
-the SSRF guard, real-mode AI cost math against a local mock provider,
-import/export round trips, the health analyzer, estimator math, and the
-guarantee that API keys never reach the database or exports. Tests never
-touch the real network.
+The suite (37 tests) covers the API, workflow execution, approvals, the estimator, validation and health checks, simulation behavior, and SSRF protections.
 
-## Roadmap (not implemented)
+## Security and privacy
 
-- Scheduled and webhook triggers (only manual triggers today)
-- More node types (email send, file read/write, database query)
-- Multi-user accounts and roles (the admin token is a local demo model)
-- Run retries at the workflow level and parallel branch execution
-  (execution is sequential today)
+- **Local-first**: binds to 127.0.0.1 by default, no accounts, no telemetry. Workflows and runs live in a local SQLite database.
+- **Simulation cannot leak**: in simulation mode the engine never opens a network connection, so rehearsing a workflow cannot send email, call an API, or spend money.
+- **SSRF guard**: HTTP nodes block private, loopback, and link-local targets unless the operator explicitly allows local network targets for that specific real run.
+- **Credentials by reference**: workflows store the name of an environment variable, never a key value, and run records redact secret-looking values.
+- **Admin token** gates state-changing calls. The fallback demo token is labeled in the UI and in `/api/meta`; set `BELLOWSFLOW_ADMIN_TOKEN` for real use.
+- See [SECURITY.md](SECURITY.md) for the threat model.
+
+## Current limitations
+
+- Single-user, single-machine tool. The server is Flask's built-in development server; there is no multi-user auth, scheduling, or webhook triggers.
+- Simulated AI responses are stubs, not model output. They verify wiring and logic, not answer quality.
+- Real AI runs require an OpenAI-compatible endpoint you provide; no provider is bundled.
+- Cost figures for real providers are estimates based on configured per-node rates, not billing data.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
