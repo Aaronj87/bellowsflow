@@ -1,0 +1,153 @@
+{
+  "name": "Lead Qualification",
+  "description": "Score a sales lead with AI and route qualified leads to sales.",
+  "workflow": {
+    "format_version": 1,
+    "nodes": [
+      {
+        "id": "trigger",
+        "type": "manual_trigger",
+        "name": "Start",
+        "config": {},
+        "position": {
+          "x": 40,
+          "y": 140
+        }
+      },
+      {
+        "id": "lead",
+        "type": "text_input",
+        "name": "Lead Notes",
+        "config": {
+          "value": "Lead: Dana Lee, CTO at a 200-person logistics company. Requested a demo, budget approved, wants to start this quarter."
+        },
+        "position": {
+          "x": 300,
+          "y": 140
+        }
+      },
+      {
+        "id": "score",
+        "type": "ai_model",
+        "name": "Score Lead",
+        "config": {
+          "prompt": "Score this sales lead from 0 to 100 and reply with JSON only, like {\"score\": 50, \"reason\": \"...\"}: {{lead.output}}",
+          "simulated_response": "{\"score\": 82, \"reason\": \"Decision maker with approved budget\"}",
+          "model": "demo-model",
+          "price_input_per_1m": 0.15,
+          "price_output_per_1m": 0.6,
+          "est_input_tokens": 300,
+          "est_output_tokens": 120
+        },
+        "position": {
+          "x": 560,
+          "y": 140
+        }
+      },
+      {
+        "id": "parse",
+        "type": "json_parse",
+        "name": "Parse Score",
+        "config": {
+          "input": "{{score.output.text}}"
+        },
+        "position": {
+          "x": 820,
+          "y": 140
+        }
+      },
+      {
+        "id": "check",
+        "type": "condition",
+        "name": "Score Above 50?",
+        "config": {
+          "left": "{{parse.output.score}}",
+          "operator": "greater_than",
+          "right": 50
+        },
+        "position": {
+          "x": 1080,
+          "y": 140
+        }
+      },
+      {
+        "id": "qualified",
+        "type": "format_output",
+        "name": "Qualified",
+        "config": {
+          "format": "text",
+          "template": "QUALIFIED (score {{parse.output.score}}): route to sales. Reason: {{parse.output.reason}}"
+        },
+        "position": {
+          "x": 1340,
+          "y": 60
+        }
+      },
+      {
+        "id": "nurture",
+        "type": "format_output",
+        "name": "Nurture",
+        "config": {
+          "format": "text",
+          "template": "NOT QUALIFIED (score {{parse.output.score}}): route to nurture campaign."
+        },
+        "position": {
+          "x": 1340,
+          "y": 240
+        }
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "name": "End",
+        "config": {},
+        "position": {
+          "x": 1600,
+          "y": 140
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from_node": "trigger",
+        "from_port": "out",
+        "to_node": "lead"
+      },
+      {
+        "from_node": "lead",
+        "from_port": "out",
+        "to_node": "score"
+      },
+      {
+        "from_node": "score",
+        "from_port": "out",
+        "to_node": "parse"
+      },
+      {
+        "from_node": "parse",
+        "from_port": "out",
+        "to_node": "check"
+      },
+      {
+        "from_node": "check",
+        "from_port": "true",
+        "to_node": "qualified"
+      },
+      {
+        "from_node": "check",
+        "from_port": "false",
+        "to_node": "nurture"
+      },
+      {
+        "from_node": "qualified",
+        "from_port": "out",
+        "to_node": "end"
+      },
+      {
+        "from_node": "nurture",
+        "from_port": "out",
+        "to_node": "end"
+      }
+    ]
+  }
+}

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BellowsFlow - Visual Workflow Automation</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">&#9874;</span>
+    <div>
+      <div class="brand-name">BellowsFlow</div>
+      <div class="brand-sub">visual workflow automation</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="editor">Editor</button>
+    <button class="tab" data-view="workflows">Workflows</button>
+    <button class="tab" data-view="templates">Templates</button>
+    <button class="tab" data-view="runs">Runs</button>
+    <button class="tab" data-view="approvals">Approvals <span id="approval-badge" class="badge hidden">0</span></button>
+  </nav>
+  <div class="top-actions">
+    <label class="token-box" title="Admin token for approval decisions">
+      token <input id="admin-token" type="password" size="14" autocomplete="off">
+    </label>
+    <button id="theme-toggle" class="btn btn-ghost" title="Toggle light/dark">&#9684;</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============================ EDITOR ============================ -->
+  <section id="view-editor" class="view active">
+    <div class="editor-layout">
+      <aside class="palette panel">
+        <h3>Nodes</h3>
+        <p class="hint">Click to add, or drag onto the canvas.</p>
+        <div id="palette-items"></div>
+        <h3>Assistant</h3>
+        <p class="hint">Describe a process. With a provider configured, an AI
+          drafts a workflow for your review (never auto-saved, never auto-run).
+          Without one, a canned demo description like &ldquo;triage support
+          tickets&rdquo; loads the matching template.</p>
+        <textarea id="assistant-desc" rows="3" placeholder="e.g. triage support tickets and route billing ones to the billing queue"></textarea>
+        <input id="assistant-base" type="text" placeholder="Provider base URL (optional)">
+        <input id="assistant-model" type="text" placeholder="Model (optional)">
+        <input id="assistant-keyenv" type="text" placeholder="API key env var name (optional)">
+        <button id="assistant-go" class="btn btn-accent w100">Generate draft</button>
+        <div id="assistant-msg" class="msg"></div>
+      </aside>
+
+      <div class="canvas-wrap panel">
+        <div class="canvas-toolbar">
+          <input id="wf-name" type="text" placeholder="Workflow name">
+          <button id="wf-new" class="btn">New</button>
+          <button id="wf-save" class="btn btn-accent">Save</button>
+          <button id="wf-export" class="btn">Export</button>
+          <label class="btn file-btn">Import<input id="wf-import" type="file" accept=".json" hidden></label>
+          <span class="spacer"></span>
+          <button id="zoom-out" class="btn btn-ghost">-</button>
+          <span id="zoom-label">100%</span>
+          <button id="zoom-in" class="btn btn-ghost">+</button>
+          <button id="zoom-reset" class="btn btn-ghost">Reset view</button>
+        </div>
+        <div id="draft-banner" class="draft-banner hidden"></div>
+        <div id="canvas" class="canvas">
+          <div id="world" class="world">
+            <svg id="edges" class="edges" width="4000" height="3000"></svg>
+            <div id="nodes"></div>
+          </div>
+        </div>
+        <div class="canvas-hint">Drag nodes to move &middot; drag from a right port to a left port to connect &middot; click an edge, then Delete, to remove it &middot; drag the background to pan &middot; scroll to zoom</div>
+      </div>
+
+      <aside class="inspector panel">
+        <div id="inspector-empty">
+          <h3>Inspector</h3>
+          <p class="hint">Select a node to configure it. Run controls and
+            analysis live below.</p>
+        </div>
+        <div id="inspector-node" class="hidden">
+          <h3 id="insp-title">Node</h3>
+          <label>Name <input id="insp-name" type="text"></label>
+          <label>Node id <input id="insp-id" type="text" readonly></label>
+          <div id="insp-fields"></div>
+          <button id="insp-delete" class="btn btn-danger w100">Delete node</button>
+        </div>
+        <h3>Run</h3>
+        <label class="check"><input id="run-sim" type="checkbox" checked>
+          Simulation mode <span class="sim-tag">SIMULATED</span></label>
+        <p class="hint">Simulation never calls AI providers or external APIs
+          and never sends anything. AI and HTTP nodes return labeled stubs.</p>
+        <label class="check"><input id="run-local" type="checkbox">
+          Allow local network targets (real runs only)</label>
+        <label>Run inputs (JSON)<textarea id="run-inputs" rows="2">{}</textarea></label>
+        <button id="run-go" class="btn btn-accent w100">Run workflow</button>
+        <div id="run-msg" class="msg"></div>
+        <h3>Health check</h3>
+        <button id="health-go" class="btn w100">Analyze workflow</button>
+        <div id="health-results"></div>
+        <h3>Cost</h3>
+        <label>Runs per day <input id="est-runs" type="number" value="10" min="0"></label>
+        <button id="est-go" class="btn w100">Estimate cost</button>
+        <div id="est-results"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ WORKFLOWS ============================ -->
+  <section id="view-workflows" class="view">
+    <div class="panel">
+      <h2>Workflows</h2>
+      <div id="workflow-list"></div>
+    </div>
+  </section>
+
+  <!-- ============================ TEMPLATES ============================ -->
+  <section id="view-templates" class="view">
+    <div class="panel">
+      <h2>Template gallery</h2>
+      <p class="hint">Every template runs end to end in simulation mode with
+        zero configuration. AI responses and HTTP responses in simulation
+        are labeled stubs.</p>
+      <button id="seed-go" class="btn btn-accent">Seed demo data</button>
+      <span id="seed-msg" class="msg"></span>
+      <div id="template-list" class="cards"></div>
+    </div>
+  </section>
+
+  <!-- ============================ RUNS ============================ -->
+  <section id="view-runs" class="view">
+    <div class="panel">
+      <h2>Execution history</h2>
+      <div id="run-list"></div>
+    </div>
+    <div id="run-detail" class="panel hidden"></div>
+  </section>
+
+  <!-- ============================ APPROVALS ============================ -->
+  <section id="view-approvals" class="view">
+    <div class="panel">
+      <h2>Human approval center</h2>
+      <p class="hint">Approvals are tied to one specific run and one specific
+        payload. They expire automatically. Deciding an approval requires
+        the admin token (top right). Nothing here can be approved twice.</p>
+      <div id="approval-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  BellowsFlow &middot; local-first &middot; SQLite &middot;
+  simulation is always labeled &middot; see SECURITY.md for the threat model
+</footer>
+
+<script>
+  window.BELLOWSFLOW_DEMO_TOKEN = {{ demo_token|tojson }};
+</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

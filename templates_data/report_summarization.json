@@ -1,0 +1,94 @@
+{
+  "name": "Business Report Summarization",
+  "description": "Summarize a business report with AI and format the result as Markdown.",
+  "workflow": {
+    "format_version": 1,
+    "nodes": [
+      {
+        "id": "trigger",
+        "type": "manual_trigger",
+        "name": "Start",
+        "config": {},
+        "position": {
+          "x": 40,
+          "y": 140
+        }
+      },
+      {
+        "id": "report",
+        "type": "text_input",
+        "name": "Report Text",
+        "config": {
+          "value": "Q3 results: revenue grew 8% quarter over quarter to $2.4M, driven by logistics contracts. Support ticket volume rose 12%. Churn held at 2.1%. Hiring added 14 roles in operations. The outlook for Q4 is cautious due to fuel costs."
+        },
+        "position": {
+          "x": 300,
+          "y": 140
+        }
+      },
+      {
+        "id": "summarize",
+        "type": "ai_model",
+        "name": "Summarize Report",
+        "config": {
+          "prompt": "Summarize this business report in three bullet points: {{report.output}}",
+          "simulated_response": "- Revenue grew 8% to $2.4M on logistics contracts.\n- Support volume rose 12%; churn steady at 2.1%.\n- Q4 outlook cautious because of fuel costs.",
+          "model": "demo-model",
+          "price_input_per_1m": 0.15,
+          "price_output_per_1m": 0.6,
+          "est_input_tokens": 300,
+          "est_output_tokens": 120
+        },
+        "position": {
+          "x": 560,
+          "y": 140
+        }
+      },
+      {
+        "id": "out",
+        "type": "format_output",
+        "name": "Markdown Summary",
+        "config": {
+          "format": "markdown",
+          "template": "# Report Summary\n\n{{summarize.output.text}}"
+        },
+        "position": {
+          "x": 820,
+          "y": 140
+        }
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "name": "End",
+        "config": {},
+        "position": {
+          "x": 1080,
+          "y": 140
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from_node": "trigger",
+        "from_port": "out",
+        "to_node": "report"
+      },
+      {
+        "from_node": "report",
+        "from_port": "out",
+        "to_node": "summarize"
+      },
+      {
+        "from_node": "summarize",
+        "from_port": "out",
+        "to_node": "out"
+      },
+      {
+        "from_node": "out",
+        "from_port": "out",
+        "to_node": "end"
+      }
+    ]
+  }
+}

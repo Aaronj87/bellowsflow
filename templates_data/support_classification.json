@@ -1,0 +1,136 @@
+{
+  "name": "Customer Support Classification",
+  "description": "Classify an incoming support ticket with AI and route it to the right queue.",
+  "workflow": {
+    "format_version": 1,
+    "nodes": [
+      {
+        "id": "trigger",
+        "type": "manual_trigger",
+        "name": "Start",
+        "config": {},
+        "position": {
+          "x": 40,
+          "y": 140
+        }
+      },
+      {
+        "id": "ticket",
+        "type": "text_input",
+        "name": "Ticket Text",
+        "config": {
+          "value": "Hi, I was charged twice for my subscription this month and need a refund."
+        },
+        "position": {
+          "x": 300,
+          "y": 140
+        }
+      },
+      {
+        "id": "classify",
+        "type": "ai_model",
+        "name": "Classify Ticket",
+        "config": {
+          "prompt": "Classify this support ticket into exactly one category word (billing, technical, shipping, account, other): {{ticket.output}}",
+          "simulated_response": "billing",
+          "model": "demo-model",
+          "price_input_per_1m": 0.15,
+          "price_output_per_1m": 0.6,
+          "est_input_tokens": 300,
+          "est_output_tokens": 120
+        },
+        "position": {
+          "x": 560,
+          "y": 140
+        }
+      },
+      {
+        "id": "check",
+        "type": "condition",
+        "name": "Is Billing?",
+        "config": {
+          "left": "{{classify.output.text}}",
+          "operator": "contains",
+          "right": "billing"
+        },
+        "position": {
+          "x": 820,
+          "y": 140
+        }
+      },
+      {
+        "id": "billing_out",
+        "type": "format_output",
+        "name": "Billing Route",
+        "config": {
+          "format": "text",
+          "template": "Route to: Billing queue\nTicket: {{ticket.output}}"
+        },
+        "position": {
+          "x": 1080,
+          "y": 60
+        }
+      },
+      {
+        "id": "general_out",
+        "type": "format_output",
+        "name": "General Route",
+        "config": {
+          "format": "text",
+          "template": "Route to: General support queue\nTicket: {{ticket.output}}"
+        },
+        "position": {
+          "x": 1080,
+          "y": 240
+        }
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "name": "End",
+        "config": {},
+        "position": {
+          "x": 1340,
+          "y": 140
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from_node": "trigger",
+        "from_port": "out",
+        "to_node": "ticket"
+      },
+      {
+        "from_node": "ticket",
+        "from_port": "out",
+        "to_node": "classify"
+      },
+      {
+        "from_node": "classify",
+        "from_port": "out",
+        "to_node": "check"
+      },
+      {
+        "from_node": "check",
+        "from_port": "true",
+        "to_node": "billing_out"
+      },
+      {
+        "from_node": "check",
+        "from_port": "false",
+        "to_node": "general_out"
+      },
+      {
+        "from_node": "billing_out",
+        "from_port": "out",
+        "to_node": "end"
+      },
+      {
+        "from_node": "general_out",
+        "from_port": "out",
+        "to_node": "end"
+      }
+    ]
+  }
+}

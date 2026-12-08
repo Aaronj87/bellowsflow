@@ -1,0 +1,129 @@
+{
+  "name": "Structured Data Validation",
+  "description": "Parse a JSON record and check that required fields are present.",
+  "workflow": {
+    "format_version": 1,
+    "nodes": [
+      {
+        "id": "trigger",
+        "type": "manual_trigger",
+        "name": "Start",
+        "config": {},
+        "position": {
+          "x": 40,
+          "y": 140
+        }
+      },
+      {
+        "id": "record",
+        "type": "text_input",
+        "name": "JSON Record",
+        "config": {
+          "value": "{\"name\": \"Sam Ortiz\", \"email\": \"sam@example.com\", \"age\": 41}"
+        },
+        "position": {
+          "x": 300,
+          "y": 140
+        }
+      },
+      {
+        "id": "parse",
+        "type": "json_parse",
+        "name": "Parse Record",
+        "config": {
+          "input": "{{record.output}}"
+        },
+        "position": {
+          "x": 560,
+          "y": 140
+        }
+      },
+      {
+        "id": "check",
+        "type": "condition",
+        "name": "Has Email?",
+        "config": {
+          "left": "{{parse.output.email}}",
+          "operator": "not_empty"
+        },
+        "position": {
+          "x": 820,
+          "y": 140
+        }
+      },
+      {
+        "id": "valid",
+        "type": "format_output",
+        "name": "Valid",
+        "config": {
+          "format": "text",
+          "template": "Record valid: {{parse.output.name}} <{{parse.output.email}}>"
+        },
+        "position": {
+          "x": 1080,
+          "y": 60
+        }
+      },
+      {
+        "id": "invalid",
+        "type": "format_output",
+        "name": "Invalid",
+        "config": {
+          "format": "text",
+          "template": "Record invalid: missing email."
+        },
+        "position": {
+          "x": 1080,
+          "y": 240
+        }
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "name": "End",
+        "config": {},
+        "position": {
+          "x": 1340,
+          "y": 140
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from_node": "trigger",
+        "from_port": "out",
+        "to_node": "record"
+      },
+      {
+        "from_node": "record",
+        "from_port": "out",
+        "to_node": "parse"
+      },
+      {
+        "from_node": "parse",
+        "from_port": "out",
+        "to_node": "check"
+      },
+      {
+        "from_node": "check",
+        "from_port": "true",
+        "to_node": "valid"
+      },
+      {
+        "from_node": "check",
+        "from_port": "false",
+        "to_node": "invalid"
+      },
+      {
+        "from_node": "valid",
+        "from_port": "out",
+        "to_node": "end"
+      },
+      {
+        "from_node": "invalid",
+        "from_port": "out",
+        "to_node": "end"
+      }
+    ]
+  }
+}

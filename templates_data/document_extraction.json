@@ -1,0 +1,134 @@
+{
+  "name": "Document Information Extraction",
+  "description": "Extract structured fields from an invoice with AI, parse the JSON, and pull out the total.",
+  "workflow": {
+    "format_version": 1,
+    "nodes": [
+      {
+        "id": "trigger",
+        "type": "manual_trigger",
+        "name": "Start",
+        "config": {},
+        "position": {
+          "x": 40,
+          "y": 140
+        }
+      },
+      {
+        "id": "doc",
+        "type": "text_input",
+        "name": "Invoice Text",
+        "config": {
+          "value": "INVOICE #INV-2041\nDate: 2026-11-30\nBill To: Northwind Traders\nItem: Widget x10 $250.00\nTotal Due: $1,250.00"
+        },
+        "position": {
+          "x": 300,
+          "y": 140
+        }
+      },
+      {
+        "id": "extract",
+        "type": "ai_model",
+        "name": "Extract Fields",
+        "config": {
+          "prompt": "Extract invoice_number, date, customer, total from this invoice as JSON only: {{doc.output}}",
+          "simulated_response": "{\"invoice_number\": \"INV-2041\", \"date\": \"2026-11-30\", \"customer\": \"Northwind Traders\", \"total\": 1250.00}",
+          "model": "demo-model",
+          "price_input_per_1m": 0.15,
+          "price_output_per_1m": 0.6,
+          "est_input_tokens": 300,
+          "est_output_tokens": 120
+        },
+        "position": {
+          "x": 560,
+          "y": 140
+        }
+      },
+      {
+        "id": "parse",
+        "type": "json_parse",
+        "name": "Parse JSON",
+        "config": {
+          "input": "{{extract.output.text}}"
+        },
+        "position": {
+          "x": 820,
+          "y": 140
+        }
+      },
+      {
+        "id": "total",
+        "type": "transform",
+        "name": "Pick Total",
+        "config": {
+          "input": "{{parse.output}}",
+          "operations": [
+            {
+              "op": "pick",
+              "path": "total"
+            }
+          ]
+        },
+        "position": {
+          "x": 1080,
+          "y": 140
+        }
+      },
+      {
+        "id": "out",
+        "type": "format_output",
+        "name": "Result",
+        "config": {
+          "format": "text",
+          "template": "Extracted invoice total: {{total.output}} (full record available in the Parse JSON step output)"
+        },
+        "position": {
+          "x": 1340,
+          "y": 140
+        }
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "name": "End",
+        "config": {},
+        "position": {
+          "x": 1600,
+          "y": 140
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from_node": "trigger",
+        "from_port": "out",
+        "to_node": "doc"
+      },
+      {
+        "from_node": "doc",
+        "from_port": "out",
+        "to_node": "extract"
+      },
+      {
+        "from_node": "extract",
+        "from_port": "out",
+        "to_node": "parse"
+      },
+      {
+        "from_node": "parse",
+        "from_port": "out",
+        "to_node": "total"
+      },
+      {
+        "from_node": "total",
+        "from_port": "out",
+        "to_node": "out"
+      },
+      {
+        "from_node": "out",
+        "from_port": "out",
+        "to_node": "end"
+      }
+    ]
+  }
+}
